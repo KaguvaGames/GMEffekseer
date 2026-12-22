@@ -48,7 +48,7 @@ Put your effects in the Included Files with the files they use, in the same fold
 - **Distortion** needs a copy of the picture behind the effect, which GameMaker doesn't give: it is not supported.
 - **HTML5:** Effekseer's web runtime plays the sounds itself (not heard in a test); the sound functions and the sound
   callback do nothing there. One of the demo's effects, Fire ring (the editor's sample SimpleRingShape2), is not drawn
-  there; why is not known yet. It has no layers (GMEffekseer hides the other handles while drawing) and no count of particles per handle.
+  there; why is not known yet (it is drawn on every other platform, the phones included). It has no layers (GMEffekseer hides the other handles while drawing) and no count of particles per handle.
 - **Load only effects that you trust.** Cut and random files are refused (the tests try many), but Effekseer's
   runtime checks little of what is inside a file.
 - Windows needs Direct3D 11, macOS and Linux OpenGL 2.1 or later, Android 6 and iOS 15 or later. HTML5 needs WebGL.
@@ -61,19 +61,28 @@ files, ends, pauses, layers, sounds, 3000 effects at once and starting again.
 
 | | Checks passed, failed | On |
 |---|---|---|
-| Windows | 373, 0 | Intel HD Graphics 630, Direct3D 11 |
+| iPhone 13 | 381, 0 | a real phone, iOS, OpenGL ES 2 (on Metal) |
+| Pixel 9 | 381, 0 | a real phone, Android 17, OpenGL ES 3.2 (Mali) |
+| Windows | 381, 0 | Intel HD Graphics 630, Direct3D 11 |
 | Linux | 373, 0 | Ubuntu 24.04 in a virtual machine, Mesa's OpenGL 4.1 |
 | HTML5 | 359, 0 | Edge without a window (WebGL). Sounds are the web runtime's, so fewer checks |
 | macOS | 373, 0 | Apple M1, OpenGL 2.1 (on Metal) |
-| iOS | 373, 0 | the simulator, OpenGL ES 3. The app for real iPhones was built and linked, not run |
-| Android | 373, 0 | Android 15 emulator, arm64, OpenGL ES 3.0 |
+| iOS simulator | 373, 0 | OpenGL ES 3 |
+| Android emulator | 373, 0 | Android 15, arm64, OpenGL ES 3.0 |
 
-**Speed** (200 fireworks, 8000 particles): a step of 30 frames takes 100 ms on the Windows test PC, drawing them 6
-ms.
+The 373s ran before the last 8 checks (the fire ring, and a busy scene timed frame by frame) were added.
+
+**Speed:** a busy scene (200 fireworks, 8000 particles), one frame of it, update and draw:
+
+| | Update | Draw | With the graphics card's work |
+|---|---|---|---|
+| iPhone 13 | 0.6 ms | 1.4 ms | 2.1 ms |
+| Pixel 9 | 1.1 ms | 2.0 ms | 3.2 ms |
+| Windows test PC (Intel HD 630) | 4.3 ms | 4.6 ms | 8.9 ms |
 
 ### Never tried
 
-- A real phone or tablet.
+- A tablet, and phones other than an iPhone 13 and a Pixel 9.
 - Linux with a real graphics card.
 - Firefox and Safari.
 - Hearing a sound: the tests check what is asked of GameMaker's audio, with the volume at 0 or nothing played.

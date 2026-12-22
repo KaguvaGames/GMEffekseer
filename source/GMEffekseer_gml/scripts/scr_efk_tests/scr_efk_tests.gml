@@ -633,6 +633,45 @@ function EfkAutotest() constructor
         return true;
     });
 
+    add("fire ring", function(_n)
+    {
+        // the sample that HTML5 doesn't draw (textured ring); counted by its bright pixels
+        effekseer_stop_all(); run(1);
+        effekseer_play(loaded[$ "Fire ring"], 320, 180, 0);
+        run(20);
+        look2d(640, 360);
+        var _b = bright(surface, 30);
+        log($"  fire ring: {_b.n} bright pixels");
+        if (web) log("  HTML5: the fire ring is known not to be drawn here");
+        else ok(_b.n > 200, $"the fire ring is drawn ({_b.n} pixels)");
+        effekseer_stop_all(); run(1);
+        return true;
+    });
+
+    add("busy scene, per frame", function(_n)
+    {
+        // 200 fireworks over 20 frames, as a game would: an update and a draw a frame
+        effekseer_stop_all(); run(1);
+        repeat (200) effekseer_play(loaded.Fireworks, random(1280), random(720), 0);
+        run(30);
+        var _s = on(1280, 720), _up = 0, _dr = 0, _t0 = get_timer();
+        for (var _i = 0; _i < 20; _i++)
+        {
+            var _t = get_timer();
+            effekseer_update(1);
+            _up += get_timer() - _t;
+            _t = get_timer();
+            surface_set_target(_s); draw_clear(c_black); effekseer_draw(); surface_reset_target();
+            _dr += get_timer() - _t;
+        }
+        surface_getpixel(_s, 640, 360);   // waits for the graphics card
+        var _all = (get_timer() - _t0) / 20000;
+        log($"  busy scene: {effekseer_get_total_instance_count()} particles. A frame: update {string_format(_up / 20000, 0, 2)} ms, draw {string_format(_dr / 20000, 0, 2)} ms, {string_format(_all, 0, 2)} ms with the graphics card's work");
+        ok(effekseer_get_total_instance_count() > 1000, "busy: many particles");
+        effekseer_stop_all(); run(1);
+        return true;
+    });
+
     add("lost surfaces and odd sizes", function(_n)
     {
         effekseer_play(loaded[$ "Red square"], 1, 1, 0);

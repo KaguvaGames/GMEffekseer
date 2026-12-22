@@ -44,6 +44,8 @@ run = undefined;
 shot = "";
 if (_auto)
 {
+    // a test makes no noise, on phones too
+    audio_master_gain(0);
     run = new EfkAutotest();
     exception_unhandled_handler(function(_e)
     {
