@@ -1,0 +1,13 @@
+{
+  "$GMScript":"v1",
+  "%Name":"GMEffekseer_API",
+  "isCompatibility":false,
+  "isDnD":false,
+  "name":"GMEffekseer_API",
+  "parent":{
+    "name":"GMEffekseer",
+    "path":"folders/GMEffekseer.yy",
+  },
+  "resourceType":"GMScript",
+  "resourceVersion":"2.0",
+}

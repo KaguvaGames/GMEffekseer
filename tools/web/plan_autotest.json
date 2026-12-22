@@ -1,0 +1,44 @@
+{
+ "timeout": 1200000,
+ "steps": [
+  {
+   "until": "EFK: shot menu|exception",
+   "timeout": 900000
+  },
+  {
+   "shot": "menu"
+  },
+  {
+   "until": "EFK: shot 2d|exception",
+   "timeout": 900000
+  },
+  {
+   "shot": "2d"
+  },
+  {
+   "until": "EFK: shot 3d|exception",
+   "timeout": 900000
+  },
+  {
+   "shot": "3d"
+  },
+  {
+   "until": "EFK: shot sound|exception",
+   "timeout": 900000
+  },
+  {
+   "shot": "sound"
+  },
+  {
+   "until": "EFK: shot many|exception",
+   "timeout": 900000
+  },
+  {
+   "shot": "many"
+  },
+  {
+   "until": "RESULT=|exception",
+   "timeout": 300000
+  }
+ ]
+}

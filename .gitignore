@@ -1,0 +1,11 @@
+# build trees
+**/source/out/
+**/source/build/
+output/
+# left beside the library by the Windows build
+source/GMEffekseer_gml/extensions/GMEffekseer/*.pdb
+source/GMEffekseer_gml/extensions/GMEffekseer/*.lib
+source/GMEffekseer_gml/extensions/GMEffekseer/*.exp
+.DS_Store
+__pycache__/
+_work/

@@ -1,0 +1,183 @@
+[gml_api]
+module GMEffekseer;
+
+// GMEffekseer: plays particle effects made with the free Effekseer editor (.efkefc, .efk) in GameMaker, in 2D and 3D.
+// Effekseer's own open source runtime does the simulating and the drawing, inside GameMaker's graphics device.
+// Not made, endorsed by or connected with the Effekseer project.
+//
+// An effect is a loaded file. Playing an effect gives a handle: one copy of it at work. Effects and handles are numbers above
+// 0, never used twice. Functions with two underscores in front are used by scripts/GMEffekseer_Tools, not by games.
+
+// Result of functions that change something: Ok, or what went wrong. effekseer_last_error() says it in words
+[global, bind = typed_gml]
+enum EffekseerError : int32
+{
+    Ok = 0,
+    NotReady = -1,         // effekseer_init was not called, is not finished (HTML5) or failed
+    InvalidHandle = -2,    // no such effect or handle (any more)
+    NotFound = -3,         // a file is missing
+    InvalidData = -4,      // the file is damaged, or not an Effekseer effect
+    InvalidArgument = -5,
+    NotSupported = -6,     // not on this device or platform
+    Graphics = -7,         // the graphics card or its driver refused
+    Full = -8              // too many effects play at once (effekseer_init's max_instances)
+}
+
+// State of an effect (effekseer_effect_get_state)
+[global, bind = typed_gml]
+enum EffekseerEffectState : int32
+{
+    None = 0,              // no such effect
+    Loading = 1,           // HTML5 only: its pictures are still on the way
+    Ready = 2,
+    Failed = 3
+}
+
+// How positions are meant (effekseer_set_mode)
+[global, bind = typed_gml]
+enum EffekseerMode : int32
+{
+    Mode2D = 0,            // x, y in room pixels, y down; the effect's "up" is up on the screen
+    Mode3D = 1             // GameMaker's 3D space: the numbers go to Effekseer as they are
+}
+
+// Everything that Effekseer tells the game goes through one function: scripts/GMEffekseer_Tools hands it on.
+// what: 0 an effect is loaded (name: "" or why not), 1 a handle ended, 2 play a sound, 3 stop a sound, 4 pause a sound,
+// 5 go on with a sound. For sounds: name is the sound's file, json its volume, pitch, pan, place and id
+function __effekseer_set_listener(callback : func) : int32;
+
+// GameMaker's Direct3D 11 device and context (Windows)
+function __effekseer_set_graphics(device : int64, context : int64) : int32;
+
+// Starts Effekseer. max_instances: particles of all effects together. max_squares: sprites drawn in one go.
+// folder: where HTML5 finds effekseer.min.js and effekseer.wasm
+function __effekseer_init(max_instances : int32, max_squares : int32, folder : string) : int32;
+
+// Stops every effect, frees all effects and the renderer
+function effekseer_shutdown() : int32;
+
+// Whether effects can be loaded and drawn. HTML5: some time after effekseer_init
+function effekseer_is_ready() : bool;
+
+// Version of GMEffekseer
+function effekseer_get_version() : string;
+
+// Version of Effekseer's runtime in it
+function effekseer_get_runtime_version() : string;
+
+// Who draws: Direct3D 11, OpenGL 3, OpenGL ES 3, WebGL 2...
+function effekseer_get_renderer() : string;
+
+// What went wrong in the last call that failed
+function effekseer_last_error() : string;
+
+// ---------------------------------------------------------------------------------------------------------------- files
+// A file that an effect needs (a picture, model, material, curve), given by the game. path: as the effect names it, joined to
+// the effect's folder ("effects/Texture/Flame01.png"). The bytes are copied: the buffer can be deleted right after
+function __effekseer_file_put(path : string, [type_hint = buffer] data, offset : int32, size : int32) : int32;
+
+// Forgets the files given with __effekseer_file_put (loaded effects keep what they took)
+function __effekseer_file_clear() : int32;
+
+// JSON array: the files that an effect asks for (pictures, models, materials, curves; not sounds), joined to folder
+function __effekseer_effect_needs([type_hint = buffer] data, offset : int32, size : int32, folder : string) : string;
+
+// Makes an effect from the bytes of an .efkefc / .efk file. folder: where its files are, "" for the game's folder.
+// scale: size of the effect (1 = as made in the editor). Returns 0 when it fails. The listener is told when it is ready
+function __effekseer_effect_open([type_hint = buffer] data, offset : int32, size : int32, folder : string, scale : real) : int32;
+
+// Frees an effect. Handles that play it stop
+function effekseer_effect_destroy(effect : int32) : int32;
+
+// An EffekseerEffectState
+function effekseer_effect_get_state(effect : int32) : int32;
+
+// JSON: { textures, models, materials, sounds, curves } of an effect
+function __effekseer_effect_describe(effect : int32) : string;
+
+// ---------------------------------------------------------------------------------------------------------------- world
+// EffekseerMode, and how many pixels one unit of the editor has in 2D (the editor's grid square is one unit)
+function effekseer_set_mode(mode : int32, pixels_per_unit : real) : int32;
+
+// Moves every effect on by `frames`: 1 is one frame at 60 frames a second (delta_time / 1000000 * 60)
+function effekseer_update(frames : real) : int32;
+
+// How many particles play now, of all effects
+function effekseer_get_total_instance_count() : int32;
+
+// ---------------------------------------------------------------------------------------------------------------- handles
+// Plays an effect at a place. Returns a handle, 0 when it can't (see effekseer_last_error)
+function effekseer_play(effect : int32, x : real, y : real, z : real) : int32;
+
+// Stops it at once
+function effekseer_stop(handle : int32) : int32;
+
+// Makes no new particles; those that are there play to their end
+function effekseer_stop_emitting(handle : int32) : int32;
+
+// Stops every handle
+function effekseer_stop_all() : int32;
+
+// Whether it still plays
+function effekseer_exists(handle : int32) : bool;
+
+function effekseer_set_paused(handle : int32, paused : bool) : int32;
+
+function effekseer_get_paused(handle : int32) : bool;
+
+// Pauses or goes on with every handle
+function effekseer_set_paused_all(paused : bool) : int32;
+
+// Hidden handles go on playing
+function effekseer_set_shown(handle : int32, shown : bool) : int32;
+
+function effekseer_get_shown(handle : int32) : bool;
+
+function effekseer_set_position(handle : int32, x : real, y : real, z : real) : int32;
+
+// axis: 0 x, 1 y, 2 z
+function effekseer_get_position(handle : int32, axis : int32) : real;
+
+// Degrees. 2D: z turns it on the screen, against the clock as GameMaker's image_angle
+function effekseer_set_rotation(handle : int32, x : real, y : real, z : real) : int32;
+
+function effekseer_set_scale(handle : int32, x : real, y : real, z : real) : int32;
+
+// A matrix of 16 numbers (float32) as matrix_build gives it, in the space of effekseer_set_mode. It replaces position, rotation and scale
+function __effekseer_set_matrix(handle : int32, [type_hint = buffer] matrix) : int32;
+
+// Where effects that fly to a target fly to
+function effekseer_set_target(handle : int32, x : real, y : real, z : real) : int32;
+
+// Colour and alpha that every particle is multiplied with
+function effekseer_set_color(handle : int32, color : int32, alpha : real) : int32;
+
+// 1 is normal, 2 twice as fast, 0 stands still
+function effekseer_set_speed(handle : int32, speed : real) : int32;
+
+function effekseer_get_speed(handle : int32) : real;
+
+// The four numbers (index 0 to 3) that an effect can read ("dynamic inputs" in the editor)
+function effekseer_set_dynamic_input(handle : int32, index : int32, value : real) : int32;
+
+function effekseer_get_dynamic_input(handle : int32, index : int32) : real;
+
+// Fires one of the four triggers (index 0 to 3) of the effect
+function effekseer_send_trigger(handle : int32, index : int32) : int32;
+
+// Draw group, 0 to 31: effekseer_draw draws only the groups that its mask asks for
+function effekseer_set_layer(handle : int32, layer : int32) : int32;
+
+// Jumps to a frame of the effect, as if it had played until then
+function effekseer_set_frame(handle : int32, frame : real) : int32;
+
+// The same seed plays the same random numbers
+function effekseer_set_random_seed(handle : int32, seed : int32) : int32;
+
+// How many particles of this handle play now
+function effekseer_get_instance_count(handle : int32) : int32;
+
+// ---------------------------------------------------------------------------------------------------------------- drawing
+// Draws the handles of the layers in layer_mask into GameMaker's current target. matrices: view then projection, 32 numbers
+// (float32) as matrix_get gives them. flags: 1 the target is a surface (OpenGL draws those upside down)
+function __effekseer_draw([type_hint = buffer] matrices, layer_mask : int32, flags : int32) : int32;

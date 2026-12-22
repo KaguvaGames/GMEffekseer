@@ -1,0 +1,8 @@
+{"timeout": 780000, "width": 1280, "height": 720, "steps": [
+  {"until": "Application Surface created", "timeout": 600000}, {"wait": 8000}, {"shot": "click_menu"},
+  {"click": [640, 185]}, {"wait": 2500}, {"click": [1152, 121]}, {"wait": 600}, {"click": [1152, 197]}, {"wait": 1500}, {"shot": "click_2d"},
+  {"click": [131, 40]}, {"wait": 2000}, {"click": [640, 305]}, {"wait": 2500}, {"click": [1152, 121]}, {"wait": 1500}, {"shot": "click_3d"},
+  {"click": [131, 40]}, {"wait": 2000}, {"click": [640, 425]}, {"wait": 2000}, {"shot": "click_sound"},
+  {"click": [131, 40]}, {"wait": 2000}, {"click": [640, 545]}, {"wait": 3000}, {"shot": "click_many"},
+  {"click": [131, 40]}, {"wait": 2000}, {"shot": "click_back"}
+]}
