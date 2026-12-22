@@ -49,7 +49,7 @@ echo "build ok"
 
 echo "app: $APP"
 lipo -info "$APP/GMEffekseer"
-echo "GMEffekseer functions in the app: $(nm "$APP/GMEffekseer" 2>/dev/null | grep -c "T ___EXT_NATIVE__effekseer")"
+echo "GMEffekseer functions in the app: $(nm "$APP/GMEffekseer" 2>/dev/null | grep -c "GMEffekseerInternal __EXT_NATIVE__")"
 echo "output: $OUT"
 if [ -n "${DEVICE:-}" ]; then
     echo "== xcodebuild (device, no signing)"
@@ -59,5 +59,5 @@ if [ -n "${DEVICE:-}" ]; then
     grep -q "BUILD SUCCEEDED" "$OUT/xcodebuild_device.log" || { echo "DEVICE BUILD FAILED"; grep -E "error:|Undefined symbols|referenced from" "$OUT/xcodebuild_device.log" | sort -u | head -30; exit 1; }
     BIN="$WORK/dd/Build/Products/Release-iphoneos/GMEffekseer.app/GMEffekseer"
     lipo -info "$BIN"; xcrun vtool -show-build "$BIN" | grep -E "platform|minos"
-    echo "GMEffekseer functions in the app: $(nm "$BIN" 2>/dev/null | grep -c "T ___EXT_NATIVE__effekseer")"
+    echo "GMEffekseer functions in the app: $(nm "$BIN" 2>/dev/null | grep -c "GMEffekseerInternal __EXT_NATIVE__")"
 fi

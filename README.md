@@ -64,9 +64,9 @@ files, ends, pauses, layers, sounds, 3000 effects at once and starting again.
 | Windows | 373, 0 | Intel HD Graphics 630, Direct3D 11 |
 | Linux | 373, 0 | Ubuntu 24.04 in a virtual machine, Mesa's OpenGL 4.1 |
 | HTML5 | 359, 0 | Edge without a window (WebGL). Sounds are the web runtime's, so fewer checks |
-| macOS | not finished | the library was built (Apple Silicon and Intel), but is not in this repository yet: the Mac went offline. A first run before the last fixes passed 347 of 368: only the checks of where effects land failed, which the fixes since then put right on Linux and HTML5 |
-| Android | not run | the libraries were built on the same Mac (arm64-v8a, armeabi-v7a, x86_64), not in this repository yet |
-| iOS | not built | |
+| macOS | 373, 0 | Apple M1, OpenGL 2.1 (on Metal) |
+| iOS | 373, 0 | the simulator, OpenGL ES 3. The app for real iPhones was built and linked, not run |
+| Android | 373, 0 | Android 15 emulator, arm64, OpenGL ES 3.0 |
 
 **Speed** (200 fireworks, 8000 particles): a step of 30 frames takes 100 ms on the Windows test PC, drawing them 6
 ms.

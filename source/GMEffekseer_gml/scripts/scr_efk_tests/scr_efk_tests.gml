@@ -494,8 +494,9 @@ function EfkAutotest() constructor
         surface_reset_target();
         var _c = surface_getpixel(_s, 128, 96);
         ok(color_get_red(_c) > 100, $"the square is over the blue ({color_get_red(_c)},{color_get_green(_c)},{color_get_blue(_c)})");
-        _c = surface_getpixel(_s, 250, 180);
-        ok(color_get_blue(_c) > 200 && color_get_red(_c) < 40, "blue around it");
+        // (200,150): on the iOS simulator GameMaker's own rectangle doesn't reach the surface's far corner, Effekseer or not
+        _c = surface_getpixel(_s, 200, 150);
+        ok(color_get_blue(_c) > 200 && color_get_red(_c) < 40, $"blue around it ({color_get_red(_c)},{color_get_green(_c)},{color_get_blue(_c)})");
         _c = surface_getpixel(_s, 20, 20);
         ok(color_get_green(_c) > 200 && color_get_blue(_c) < 40, "GameMaker's drawing afterwards is there");
         // the game's settings are as they were

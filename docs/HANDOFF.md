@@ -35,6 +35,9 @@
   log and leaves the whole function undefined ("Invalid callv target" at run time); Windows' IDE takes it.
   `tools/mac/efk_mac_run.sh` prints the compiler's errors.
 - **All `static` functions of a constructor must stand together.**
+- **iOS simulator:** GameMaker's own `draw_rectangle(0, 0, 255, 191)` into a 256 x 192 surface doesn't reach its far
+  corner, with or without Effekseer. The test reads its colours nearer the middle.
+- `1e9` is not a number to GameMaker's compiler: write it out.
 - Included files are lower-case: Linux and real iPhones don't find `Effects/Fire.efkefc` as `effects/fire.efkefc`.
 - HTML5: `surface_set_target` only writes down what to do. `effekseer_draw` makes GameMaker do it before WebGL draws
   (flag 2: GMEffekseer_Tools draws a pixel and reads one back; GMEffekseer.js skips the reading itself).
