@@ -34,6 +34,19 @@ effekseer_end();
 
 The [guide](docs/GUIDE.md) has every function.
 
+## When to use it
+
+**A good choice for:**
+
+- Fire, magic and explosions made in the free Effekseer editor, played in 2D and 3D games.
+- Effects with ribbons, rings and 3D models, moved, coloured and stopped from your code.
+
+**Better with something else:**
+
+- Simple smoke, sparks or rain: GameMaker's own particle system and its editor are enough and add nothing to the game.
+- Effects that bend the picture behind them, or that use the editor's GPU particles: these are not drawn.
+- Web games that need every effect: one sample effect was not drawn in the browser, so check yours there first.
+
 ## Install
 
 Copy `source/GMEffekseer_gml/extensions/GMEffekseer`, `extensions/ExtensionCore` and the scripts `GMEffekseer_API`,
