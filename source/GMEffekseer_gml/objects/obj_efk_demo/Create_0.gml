@@ -15,7 +15,7 @@ start = function()
     if (effekseer_init(20000, 20000) != EffekseerError.Ok) { message = effekseer_last_error(); return; }
     var _list = efk_demo_effects();
     waiting = array_length(_list);
-    var _done = function(_effect, _ok) { waiting--; if (!_ok) message = effekseer_last_error(); else if (waiting == 0) want = "menu"; };
+    var _done = function(_effect, _ok) { waiting--; if (!_ok) message = effekseer_last_error(); else if (waiting == 0) want = os_browser == browser_not_a_browser && environment_get_variable("GMEFFEKSEER_SHOW") != "" ? "seal" : "menu"; };
     for (var _i = 0; _i < array_length(_list); _i++)
     {
         var _e = effekseer_effect_load(_list[_i][1], _list[_i][2], _done);
@@ -30,6 +30,7 @@ open = function(_name)
     switch (_name)
     {
         case "menu": page = new EfkMenu(); break;
+        case "seal": page = new EfkSeal(); break;
         case "2d": page = new Efk2D(); break;
         case "3d": page = new Efk3D(); break;
         case "sound": page = new EfkSound(); break;

@@ -48,6 +48,9 @@ def main():
             if not (GML / f'scripts/{n}/{n}.gml').exists(): put(f'scripts/{n}/{n}.gml', '')
             put(f'scripts/{n}/{n}.yy', res('GMScript', n, f, '  "isCompatibility":false,\n  "isDnD":false,\n'))
         r.append(('scripts', n))
+    for p in sorted((GML / 'shaders').glob('shd_*')):
+        put(f'shaders/{p.name}/{p.name}.yy', res('GMShader', p.name, 'Demo/Shaders', '', '').replace('"resourceVersion":"2.0",\n}', '"resourceVersion":"2.0",\n  "type":1,\n}'))
+        r.append(('shaders', p.name))
     for p in sorted((GML / 'objects').glob('obj_efk_*')):
         ev = []
         for e in sorted(p.glob('*.gml')):
@@ -86,7 +89,7 @@ def main():
         if p.is_file():
             d = p.relative_to(GML).parent.as_posix()
             files.append('    {"$GMIncludedFile":"","%%Name":"%s","CopyToMask":%d,"filePath":"%s","name":"%s","resourceType":"GMIncludedFile","resourceVersion":"2.0",},' % (p.name, mask(p.name), d, p.name))
-    folders = ['ExtensionCore', X, 'Demo', 'Demo/Objects', 'Demo/Rooms', 'Demo/Scripts']
+    folders = ['ExtensionCore', X, 'Demo', 'Demo/Objects', 'Demo/Rooms', 'Demo/Scripts', 'Demo/Shaders']
     put(f'{X}.yyp', '''{
   "$GMProject":"v1",
   "%%Name":"%s",

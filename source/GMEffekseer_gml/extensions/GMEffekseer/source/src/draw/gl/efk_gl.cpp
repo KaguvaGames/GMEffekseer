@@ -3,6 +3,7 @@
 #include "../efk_draw.h"
 
 #include <EffekseerRendererGL.h>
+#include <EffekseerRendererGL/EffekseerRendererGL.GLExtension.h>
 
 #include <cstdio>
 #include <cstring>
@@ -17,6 +18,46 @@
 namespace
 {
 GLint g_front = GL_CCW;
+
+class Behind : public EffekseerRenderer::DistortingCallback
+{
+    GLuint texture_ = 0;    // the renderer deletes it with its own
+    GLint width_ = 0, height_ = 0;
+
+public:
+    bool OnDistorting(EffekseerRenderer::Renderer* renderer) override
+    {
+        if (texture_ != 0 && efk_draw::g_copies >= efk_draw::COPIES) return true;
+        efk_draw::KeepBindings keep;
+        GLint view[4] = {};
+        glGetIntegerv(GL_VIEWPORT, view);
+        if (view[2] <= 0 || view[3] <= 0) return false;
+        while (glGetError() != GL_NO_ERROR) {}
+        const bool first = texture_ == 0;
+        if (first) glGenTextures(1, &texture_);
+        EffekseerRendererGL::GLExt::glActiveTexture(GL_TEXTURE0);
+        GLint bound = 0;
+        glGetIntegerv(GL_TEXTURE_BINDING_2D, &bound);
+        glBindTexture(GL_TEXTURE_2D, texture_);
+        if (first || width_ != view[2] || height_ != view[3])
+        {
+            width_ = view[2];
+            height_ = view[3];
+            glCopyTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, view[0], view[1], width_, height_, 0);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+            glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+        }
+        else glCopyTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, view[0], view[1], width_, height_);
+        const bool ok = glGetError() == GL_NO_ERROR;
+        if (!ok) width_ = height_ = 0;
+        glBindTexture(GL_TEXTURE_2D, static_cast<GLuint>(bound));
+        efk_draw::g_copies++;
+        static_cast<EffekseerRendererGL::Renderer*>(renderer)->SetBackground(texture_, false);
+        return ok;
+    }
+};
 }
 
 namespace efk_draw
@@ -72,11 +113,15 @@ EffekseerRenderer::RendererRef create(int squares, std::string& name, std::strin
         error = std::string("Effekseer's OpenGL renderer could not be made: ") + v;
         return nullptr;
     }
+    r->SetDistortingCallback(new Behind());
     return r;
 }
 
+int g_copies = 0;
+
 void before(bool flip)
 {
+    g_copies = 0;
     glGetIntegerv(GL_FRONT_FACE, &g_front);
     if (flip) glFrontFace(g_front == GL_CCW ? GL_CW : GL_CCW);
 }
@@ -84,5 +129,23 @@ void before(bool flip)
 void after(bool)
 {
     glFrontFace(static_cast<GLenum>(g_front));
+}
+
+KeepBindings::KeepBindings()
+{
+    glGetIntegerv(GL_ACTIVE_TEXTURE, &kept[0]);
+    glGetIntegerv(GL_TEXTURE_BINDING_2D, &kept[1]);
+    glGetIntegerv(GL_ARRAY_BUFFER_BINDING, &kept[2]);
+    glGetIntegerv(GL_ELEMENT_ARRAY_BUFFER_BINDING, &kept[3]);
+    glGetIntegerv(GL_UNPACK_ALIGNMENT, &kept[4]);
+}
+
+KeepBindings::~KeepBindings()
+{
+    EffekseerRendererGL::GLExt::glActiveTexture(static_cast<GLenum>(kept[0]));
+    glBindTexture(GL_TEXTURE_2D, static_cast<GLuint>(kept[1]));
+    EffekseerRendererGL::GLExt::glBindBuffer(GL_ARRAY_BUFFER, static_cast<GLuint>(kept[2]));
+    EffekseerRendererGL::GLExt::glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, static_cast<GLuint>(kept[3]));
+    glPixelStorei(GL_UNPACK_ALIGNMENT, kept[4]);
 }
 }  // namespace efk_draw

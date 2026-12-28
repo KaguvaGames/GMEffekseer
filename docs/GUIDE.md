@@ -137,8 +137,31 @@ if (os_type != os_windows || os_browser != browser_not_a_browser) _p[5] = -_p[5]
 
 Effects always follow GameMaker's matrices, so they stay with your models either way.
 
+### Worlds with z up
+
+Effects are made with y up. If z is up in your game, turn the view for them instead of each effect. Pictures that face the
+camera stay upright that way; with `effekseer_set_rotation(handle, 90, 0, 0)` flares and falling sparks come out crooked.
+
+```gml
+// an effect's x, y, z are your x, z, -y
+var _upright = [1, 0, 0, 0,  0, 0, 1, 0,  0, -1, 0, 0,  0, 0, 0, 1], _view = matrix_get(matrix_view);
+matrix_set(matrix_view, matrix_multiply(_upright, _view));
+effekseer_draw();
+matrix_set(matrix_view, _view);
+
+effekseer_play(fire, x, z, -y);   // positions the same way
+```
+
+### Smoke that ends in a straight line
+
+Smoke is flat pictures, and where one goes into the floor you see a line. Draw the floor with `gpu_set_zwriteenable(false)`,
+before everything else: walls and models still hide effects, and the floor no longer cuts them.
+
+### Distortion
+
+Effects that bend the background use what is in the target at that moment. Draw the world first, then the effects.
+
 ## Platforms
 
 Effekseer draws with GameMaker's own graphics device: Direct3D 11 on Windows, OpenGL on macOS and Linux, OpenGL ES on
-Android and iOS, WebGL on HTML5. Not supported: the editor's GPU particles, and distortion (it needs a copy of the
-background, which GameMaker doesn't give).
+Android and iOS, WebGL on HTML5. Not supported: the editor's GPU particles, and on HTML5 distortion.

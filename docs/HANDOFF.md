@@ -26,6 +26,13 @@
   mirrors z (`S = diag(1,1,-1)`): a handle's matrix becomes S·M·S, a position's z is turned, the view S·V.
 - **The web runtime plays sounds itself** with Emscripten's OpenAL, and has no layers and no particle count per handle.
   Layers are made by hiding the other handles and drawing with `update(0)`.
+- **Culling:** an effect can carry a sphere, and Effekseer hides it outside the view. It works out the view's sides from
+  `ViewProjectionMatrix`; in a mirrored view (GameMaker's on OpenGL) they face outwards and hide everything. `__effekseer_draw`
+  mirrors that one matrix again when its determinant is negative.
+- **Distortion:** Effekseer asks for the background through a `DistortingCallback` (`Behind` in both renderers): it copies the
+  viewport of the current target.
+- **Loading makes textures**, and on OpenGL GameMaker doesn't notice that another one is bound: `efk_draw::KeepBindings` puts
+  the bindings back.
 - Effekseer's sound pitch is in octaves: `power(2, pitch)` (as its own OpenAL player).
 - Linux: Effekseer's GL renderer calls `gl*` directly, so the library links `libGL`. macOS uses `<OpenGL/gl.h>`.
 

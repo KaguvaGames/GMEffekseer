@@ -21,7 +21,7 @@ parts = [
      'THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR '
      'OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.'),
     ('The demo\'s effects (datafiles/effects): samples of the Effekseer editor 1.80.8 (Sample/00_Basic, by the Effekseer project; '
-     'Sample/02_Tktk03 ToonHit, by tktk). Only in the demo, not in your game', 'https://github.com/effekseer/Effekseer/releases/tag/1808',
+     'Sample/01_Pierre01 and 01_Pierre02, by Pierre; Sample/02_Tktk03 ToonHit and ToonWater, by tktk). Only in the demo, not in your game', 'https://github.com/effekseer/Effekseer/releases/tag/1808',
      'From the samples\' readme: "All the licenses of these effects are CC-0. We\'d appreciate it if you could credit Effekseer and the '
      'contributor somewhere in your works."\nCC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/\n\n'
      'square_r/g/b.efkefc and sound/laser.wav are from EffekseerForCpp 1.80.8 (Examples/Resources), under Effekseer\'s MIT License above. '

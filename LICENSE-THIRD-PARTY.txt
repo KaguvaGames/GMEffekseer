@@ -87,7 +87,7 @@ The above copyright notice and this permission notice shall be included in all c
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
 
 ====================================================================================================
-The demo's effects (datafiles/effects): samples of the Effekseer editor 1.80.8 (Sample/00_Basic, by the Effekseer project; Sample/02_Tktk03 ToonHit, by tktk). Only in the demo, not in your game
+The demo's effects (datafiles/effects): samples of the Effekseer editor 1.80.8 (Sample/00_Basic, by the Effekseer project; Sample/01_Pierre01 and 01_Pierre02, by Pierre; Sample/02_Tktk03 ToonHit and ToonWater, by tktk). Only in the demo, not in your game
 https://github.com/effekseer/Effekseer/releases/tag/1808
 ====================================================================================================
 

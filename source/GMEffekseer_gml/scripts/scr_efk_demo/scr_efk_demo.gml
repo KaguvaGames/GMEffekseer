@@ -71,10 +71,11 @@ function EfkPage(_title) constructor
 function EfkMenu() : EfkPage("GMEffekseer") constructor
 {
     buttons = [
-        new EfkButton(440, 140, 400, 90, "2D effects", function() { obj_efk_demo.want = "2d"; }),
-        new EfkButton(440, 260, 400, 90, "3D effects", function() { obj_efk_demo.want = "3d"; }),
-        new EfkButton(440, 380, 400, 90, "Sound", function() { obj_efk_demo.want = "sound"; }),
-        new EfkButton(440, 500, 400, 90, "Many effects", function() { obj_efk_demo.want = "many"; })];
+        new EfkButton(440, 128, 400, 90, "The seal", function() { obj_efk_demo.want = "seal"; }),
+        new EfkButton(440, 236, 400, 90, "2D effects", function() { obj_efk_demo.want = "2d"; }),
+        new EfkButton(440, 344, 400, 90, "3D effects", function() { obj_efk_demo.want = "3d"; }),
+        new EfkButton(440, 452, 400, 90, "Sound", function() { obj_efk_demo.want = "sound"; }),
+        new EfkButton(440, 560, 400, 90, "Many effects", function() { obj_efk_demo.want = "many"; })];
     timer = 0;
     static step = function(_seconds)
     {

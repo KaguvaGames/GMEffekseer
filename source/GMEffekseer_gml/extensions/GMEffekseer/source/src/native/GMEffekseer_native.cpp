@@ -517,6 +517,7 @@ std::int32_t __effekseer_effect_open(GMBuffer data, std::int32_t offset, std::in
     if (!(scale > 0 && scale < 1e6)) return fail(InvalidArgument, "the scale must be above 0"), 0;
     const std::string f = normal(std::string(folder));
     const std::u16string path = u16(f.empty() ? f : f + "/");
+    efk_draw::KeepBindings keep;
     auto e = Effekseer::Effect::Create(g_manager, b, size, static_cast<float>(scale), path.empty() ? nullptr : path.c_str());
     if (!e) return fail(InvalidData, "the effect is damaged, or of a newer Effekseer than " GMEFFEKSEER_RUNTIME), 0;
     const std::int32_t id = ++g_next_effect;
@@ -849,6 +850,29 @@ std::int32_t effekseer_get_instance_count(std::int32_t id)
 }
 
 // ------------------------------------------------------------------------------------------------------------ drawing
+static double determinant(const Effekseer::Matrix44& m)
+{
+    double a[4][4], d = 1;
+    for (int i = 0; i < 4; i++)
+        for (int j = 0; j < 4; j++) a[i][j] = m.Values[i][j];
+    for (int k = 0; k < 4; k++)
+    {
+        int best = k;
+        for (int i = k + 1; i < 4; i++)
+            if (std::fabs(a[i][k]) > std::fabs(a[best][k])) best = i;
+        if (a[best][k] == 0) return 0;
+        if (best != k)
+        {
+            for (int j = 0; j < 4; j++) std::swap(a[k][j], a[best][j]);
+            d = -d;
+        }
+        d *= a[k][k];
+        for (int i = k + 1; i < 4; i++)
+            for (int j = 3; j >= k; j--) a[i][j] -= a[k][j] * a[i][k] / a[k][k];
+    }
+    return d;
+}
+
 std::int32_t __effekseer_draw(GMBuffer matrices, std::int32_t layer_mask, std::int32_t flags)
 {
     if (!ready()) return not_ready();
@@ -889,6 +913,10 @@ std::int32_t __effekseer_draw(GMBuffer matrices, std::int32_t layer_mask, std::i
     p.ZNear = 0.0f;
     p.ZFar = 1.0f;
     p.ViewProjectionMatrix = g_renderer->GetCameraProjectionMatrix();
+    // Effects can carry a sphere: out of view, they aren't drawn. Effekseer finds the view's six sides from this matrix, and in a
+    // mirrored view (GameMaker's with OpenGL) they would face outwards and hide everything. Mirrored again, it is the same view
+    if (determinant(p.ViewProjectionMatrix) < 0)
+        for (int i = 0; i < 4; i++) p.ViewProjectionMatrix.Values[i][0] = -p.ViewProjectionMatrix.Values[i][0];
     p.CameraPosition = Effekseer::Vector3D(inv.Values[3][0], inv.Values[3][1], inv.Values[3][2]);
     Effekseer::Vector3D front(inv.Values[2][0], inv.Values[2][1], inv.Values[2][2]);
     Effekseer::Vector3D::Normal(front, front);

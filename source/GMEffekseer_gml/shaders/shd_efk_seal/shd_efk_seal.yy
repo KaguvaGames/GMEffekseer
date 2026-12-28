@@ -1,0 +1,12 @@
+{
+  "$GMShader":"",
+  "%Name":"shd_efk_seal",
+  "name":"shd_efk_seal",
+  "parent":{
+    "name":"Shaders",
+    "path":"folders/Demo/Shaders.yy",
+  },
+  "resourceType":"GMShader",
+  "resourceVersion":"2.0",
+  "type":1,
+}

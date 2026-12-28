@@ -3,7 +3,7 @@
 Plays particle effects made in the free [Effekseer](https://effekseer.github.io) editor (.efkefc, .efk) in GameMaker, in
 2D and 3D, drawn by Effekseer's own runtime with GameMaker's graphics device.
 
-![The demo: effects in a 3D world](docs/pictures/demo.png)
+![Three swords of fire, moonlight and lightning in a stone circle: each is one effect](docs/pictures/seal.jpg)
 
 **Not made, endorsed by or connected with the Effekseer project.**
 
@@ -14,6 +14,7 @@ Plays particle effects made in the free [Effekseer](https://effekseer.github.io)
   effect's dynamic inputs and triggers, homing targets, layers, an end callback.
 - **Sounds** of effects through GameMaker's audio: the .wav file, a Sound of the project, or your own code.
 - **Many at once:** 8000 particles by default, and as many as you ask for.
+- **Distortion:** heat haze and shock waves bend what the game has drawn behind them (not on HTML5).
 - **Damaged files** are refused with an error.
 
 ```gml
@@ -34,6 +35,15 @@ effekseer_end();
 
 The [guide](docs/GUIDE.md) has every function.
 
+## The demo
+
+Open `source/GMEffekseer_gml/GMEffekseer.yyp`. **The seal** is a stone circle at night where eight spells go off, one effect
+each. The light that they throw on the stones, their shadows, the wet floor and the glow are the demo's own two shaders, which
+you can copy; the extension draws the effects. The other pages show effects in 2D and 3D, sounds and many at once. Start it with
+`GMEFFEKSEER_SHOW=1` to save the first page as pictures, 30 for each second.
+
+![The other pages](docs/pictures/demo.png)
+
 ## When to use it
 
 **A good choice for:**
@@ -44,7 +54,7 @@ The [guide](docs/GUIDE.md) has every function.
 **Better with something else:**
 
 - Simple smoke, sparks or rain: GameMaker's own particle system and its editor are enough and add nothing to the game.
-- Effects that bend the picture behind them, or that use the editor's GPU particles: these are not drawn.
+- Effects that use the editor's GPU particles: these are not drawn.
 - Web games that need every effect: one sample effect was not drawn in the browser, so check yours there first.
 
 ## Install
@@ -58,7 +68,7 @@ Put your effects in the Included Files with the files they use, in the same fold
 ## What it can't do
 
 - **GPU particles** of the editor (new in 1.80) are not drawn: they need compute shaders that GameMaker doesn't have.
-- **Distortion** needs a copy of the picture behind the effect, which GameMaker doesn't give: it is not supported.
+- **Distortion** copies the picture behind the effect each time such an effect is drawn. That costs time on a phone; on HTML5 it is not supported.
 - **HTML5:** Effekseer's web runtime plays the sounds itself (not heard in a test); the sound functions and the sound
   callback do nothing there. One of the demo's effects, Fire ring (the editor's sample SimpleRingShape2), is not drawn
   there; why is not known yet (it is drawn on every other platform, the phones included). It has no layers (GMEffekseer hides the other handles while drawing) and no count of particles per handle.
@@ -76,12 +86,16 @@ files, ends, pauses, layers, sounds, 3000 effects at once and starting again.
 |---|---|---|
 | iPhone 13 | 381, 0 | a real phone, iOS, OpenGL ES 2 (on Metal) |
 | Pixel 9 | 381, 0 | a real phone, Android 17, OpenGL ES 3.2 (Mali) |
-| Windows | 381, 0 | Intel HD Graphics 630, Direct3D 11 |
+| Windows | 403, 0 | Intel HD Graphics 630, Direct3D 11 |
 | Linux | 373, 0 | Ubuntu 24.04 in a virtual machine, Mesa's OpenGL 4.1 |
-| HTML5 | 359, 0 | Edge without a window (WebGL). Sounds are the web runtime's, so fewer checks |
-| macOS | 373, 0 | Apple M1, OpenGL 2.1 (on Metal) |
+| HTML5 | 387, 0 | Edge without a window (WebGL). Sounds are the web runtime's, so fewer checks |
+| macOS | 403, 0 | Apple M1, OpenGL 2.1 (on Metal) |
 | iOS simulator | 373, 0 | OpenGL ES 3 |
 | Android emulator | 373, 0 | Android 15, arm64, OpenGL ES 3.0 |
+
+On 2026-12-27 three things were mended, each with new checks: effects that carry a culling sphere were never drawn with
+OpenGL (ten of the editor's samples), the picture that GameMaker drew right after an effect was loaded could be the wrong one
+there, and distortion was missing. The rows with 373 and 381 checks ran before that.
 
 The 373s ran before the last 8 checks (the fire ring, and a busy scene timed frame by frame) were added.
 
@@ -99,7 +113,7 @@ The 373s ran before the last 8 checks (the fire ring, and a busy scene timed fra
 - Linux with a real graphics card.
 - Firefox and Safari.
 - Hearing a sound: the tests check what is asked of GameMaker's audio, with the volume at 0 or nothing played.
-- Effects with GPU particles, distortion, or sounds in 3D.
+- Effects with GPU particles, or sounds in 3D.
 
 ## How it draws
 
@@ -122,7 +136,7 @@ a surface), between GameMaker's own drawing. It saves the states it changes and 
 - **The runtime** is under the MIT License: Effekseer 1.80.8 (C++) and EffekseerForWebGL 1.80.8. It contains
   stb_image (public domain or MIT). [LICENSE-THIRD-PARTY.txt](LICENSE-THIRD-PARTY.txt) has them all.
 - **The demo's effects** are samples of the Effekseer editor, under CC0, and examples of EffekseerForCpp (MIT). Thanks
-  to the Effekseer project and to the samples' authors, AndrewFM and tktk.
+  to the Effekseer project and to the samples' authors, AndrewFM, Pierre and tktk.
 
 ## Build it yourself
 

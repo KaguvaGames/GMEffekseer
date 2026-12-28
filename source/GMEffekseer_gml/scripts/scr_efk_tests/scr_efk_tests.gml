@@ -563,6 +563,85 @@ function EfkAutotest() constructor
         return true;
     });
 
+    add("effects with a sphere", function(_n)
+    {
+        // an effect can carry a sphere: outside the view it isn't drawn, inside it must be
+        if (_n == 1) { array_resize(told, 0); load("Lances", "effects/spells/bloodlance.efk", 0.5); return false; }
+        if (array_length(told) == 0) return false;
+        ok(told[0][1], "it loaded");
+        for (var _i = 0; _i < 3; _i++)
+        {
+            effekseer_stop_all(); run(1);
+            if (_i == 0) effekseer_set_2d(); else effekseer_set_3d();
+            effekseer_play(loaded[$ "Lances"], _i == 0 ? 128 : (_i == 1 ? 0 : 400), _i == 0 ? 128 : 0, 0);
+            run(12);
+            if (_i == 0) look2d(256, 256); else look3d(256, 256);
+            var _b = bright(surface, 30);
+            log($"  {["2D", "3D", "3D, far to the side"][_i]}: {_b.n} bright pixels");
+            ok(_i == 2 ? _b.n == 0 : _b.n > 200, $"drawn when it is in view, case {_i} ({_b.n} pixels)");
+        }
+        effekseer_stop_all(); run(1);
+        effekseer_effect_destroy(loaded[$ "Lances"]);
+        effekseer_set_2d();
+        return true;
+    });
+
+    add("pictures after loading", function(_n)
+    {
+        // what GameMaker draws right after an effect is loaded has its own picture
+        var _red = surface_create(32, 32), _e = -1;
+        surface_set_target(_red); draw_clear(c_red); surface_reset_target();
+        surface_set_target(on(256, 192));
+        draw_clear(c_black);
+        draw_surface(_red, 10, 10);
+        _e = effekseer_effect_load("effects/square_r.efkefc", 0.2);
+        draw_surface(_red, 60, 10);
+        surface_reset_target();
+        for (var _i = 0; _i < 2; _i++)
+        {
+            var _c = surface_getpixel(surface, 26 + _i * 50, 26);
+            ok(color_get_red(_c) > 240 && color_get_green(_c) < 10 && color_get_blue(_c) < 10, $"picture {_i} is red ({color_get_red(_c)},{color_get_green(_c)},{color_get_blue(_c)})");
+        }
+        effekseer_effect_destroy(_e);
+        surface_free(_red);
+        return true;
+    });
+
+    add("distortion", function(_n)
+    {
+        // it bends what the game has drawn: stripes with it are not the stripes without it, and no other colours come in
+        if (_n == 1) { array_resize(told, 0); effekseer_set_2d(); load("Bend", "effects/simple_distortion.efkefc", 1); return false; }
+        if (array_length(told) == 0) return false;
+        ok(told[0][1], "it loaded");
+        var _was = undefined, _size = 256 * 256 * 4;
+        effekseer_stop_all(); run(1);
+        for (var _i = 0; _i < 2; _i++)
+        {
+            if (_i == 1) { effekseer_play(loaded[$ "Bend"], 128, 128, 0); run(20); }
+            surface_set_target(on(256, 256));
+            draw_clear(c_black);
+            draw_set_colour(c_lime);
+            for (var _x = 0; _x < 256; _x += 16) draw_rectangle(_x, 0, _x + 7, 255, false);
+            draw_set_colour(c_white);
+            effekseer_draw();
+            surface_reset_target();
+            var _b = buffer_create(_size, buffer_fixed, 1);
+            buffer_get_surface(_b, surface, 0);
+            if (_i == 0) { _was = _b; continue; }
+            // green that is gone: the effect's own glow only makes pixels brighter
+            var _moved = 0;
+            for (var _k = 0; _k < _size; _k += 4) if (buffer_peek(_was, _k + 1, buffer_u8) > 200 && buffer_peek(_b, _k + 1, buffer_u8) < 100) _moved++;
+            log($"  {_moved} pixels of the stripes moved");
+            if (!web) ok(_moved > 300, $"the stripes are bent ({_moved} pixels)");
+            if (!web && os_type != os_android) surface_save(surface, "gmeffekseer_autotest_distortion.png");
+            buffer_delete(_b);
+        }
+        buffer_delete(_was);
+        effekseer_stop_all(); run(1);
+        effekseer_effect_destroy(loaded[$ "Bend"]);
+        return true;
+    });
+
     add("sounds", function(_n)
     {
         if (_n == 1)
@@ -734,10 +813,10 @@ function EfkAutotest() constructor
     add("the demo", function(_n)
     {
         // a page every 120 frames; every button is pressed once
-        var _pages = ["menu", "2d", "3d", "sound", "many"], _k = (_n - 1) div 120, _in = (_n - 1) mod 120, _d = obj_efk_demo;
+        var _pages = ["menu", "seal", "2d", "3d", "sound", "many"], _k = (_n - 1) div 120, _in = (_n - 1) mod 120, _d = obj_efk_demo;
         if (_n == 1) { if (surface_exists(surface)) surface_free(surface); effekseer_end(); _d.start(); _d.want = ""; demo = true; }
         if (_d.waiting > 0) { frames = 1; return false; }
-        if (_k < 5)
+        if (_k < 6)
         {
             if (_in == 1) _d.want = _pages[_k];
             var _p = _d.page;
@@ -746,10 +825,10 @@ function EfkAutotest() constructor
                 if (_in == 6) ok(_p.title != "", "page " + _pages[_k]);
                 // the buttons other than "back" and the pages' own: once each
                 if (_in == 10 && _pages[_k] != "menu") for (var _i = 1; _i < array_length(_p.buttons); _i++) { _p.buttons[_i].action(); }
-                if (_k == 1 && _in > 12 && _in < 80 && _in mod 6 == 0) { _p.chosen = _p.buttons[1 + (_in div 6) mod 7].name; _p.play(120 + (_in * 37) mod 800, 150 + (_in * 53) mod 400); }
-                if (_k == 1 && _in == 82) { _p.chosen = "Toon hit"; _p.play(500, 360); _p.chosen = "Laser"; _p.play(500, 200); }
-                if (_k == 2 && _in == 60) { _p.hit(); _p.hit(); }
-                if (_k == 3 && _in == 20) { _p.sound_on = false; _p.play(640, 360); }
+                if (_k == 2 && _in > 12 && _in < 80 && _in mod 6 == 0) { _p.chosen = _p.buttons[1 + (_in div 6) mod 7].name; _p.play(120 + (_in * 37) mod 800, 150 + (_in * 53) mod 400); }
+                if (_k == 2 && _in == 82) { _p.chosen = "Toon hit"; _p.play(500, 360); _p.chosen = "Laser"; _p.play(500, 200); }
+                if (_k == 3 && _in == 60) { _p.hit(); _p.hit(); }
+                if (_k == 4 && _in == 20) { _p.sound_on = false; _p.play(640, 360); }
                 if (_in == 100) { ok(effekseer_get_total_instance_count() > 0 || _pages[_k] == "sound", "particles on page " + _pages[_k]); _d.shot = _pages[_k]; shot_time = get_timer(); }
             }
             // browsers and phones: somebody outside takes the picture when the line "shot" comes
