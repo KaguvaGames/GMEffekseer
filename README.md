@@ -155,13 +155,13 @@ a surface), between GameMaker's own drawing. It saves the states it changes and 
 
 ## Support
 
-GMEffekseer is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva Games
+GMEffekseer is free, also in games that you sell (see the licence). If it helps your game, you can support Kaguva
 on Ko-fi: https://ko-fi.com/kaguva. Tips pay for new extensions and test devices. They are never required.
 
 ## Licence
 
 Free, also in games that you sell. Your game's credits must have this line:
 
-> Uses GMEffekseer by Kaguva Games
+> Uses GMEffekseer by Kaguva
 
 Give [LICENSE-THIRD-PARTY.txt](LICENSE-THIRD-PARTY.txt) with your game as well, or show its text. See [LICENSE](LICENSE).

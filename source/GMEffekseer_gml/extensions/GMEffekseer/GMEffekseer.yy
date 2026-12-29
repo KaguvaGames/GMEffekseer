@@ -9,7 +9,7 @@
   "androidPermissions": [],
   "androidProps": true,
   "androidsourcedir": "",
-  "author": "Kaguva Games",
+  "author": "Kaguva",
   "classname": "GMEffekseer",
   "copyToTargets": -1,
   "description": "Plays particle effects made with Effekseer (.efkefc). Not made or endorsed by the Effekseer project",
