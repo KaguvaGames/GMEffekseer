@@ -1,6 +1,6 @@
 // The demo's first page: spells in a stone circle at night. Every spell is one effect; the light that it throws on the stones, the wet
 // floor and the glow are this page's own shaders (shd_efk_seal, shd_efk_glow), not part of the extension.
-// GMEFFEKSEER_SHOW=1 saves the page as pictures, 30 for each second, in the folder "show" of the save folder ("quick": only a few).
+// Films (see efk_film): GMEFFEKSEER_SHOW=seal is the page as it is; lances, swords, strike and light show some of its spells from nearer.
 
 /// [name, file, height, size, colour of its light, [second, strength, second, strength...], seconds it lasts, how bright]
 function efk_spells()
@@ -19,9 +19,8 @@ function efk_spells()
 
 function EfkSeal() : EfkPage("The seal: every spell is one effect") constructor
 {
-    show = os_browser == browser_not_a_browser ? environment_get_variable("GMEFFEKSEER_SHOW") : "";
+    show = efk_film().name;
     film = show != "";
-    frames = 0;
     time = 0;
     next = 0;
     angle = 0;
@@ -29,11 +28,20 @@ function EfkSeal() : EfkPage("The seal: every spell is one effect") constructor
     spells = [];
     casts = [];     // what is going on: { spell, handle, x, y, time }
     waiting = array_length(efk_spells());
-    surfaces = array_create(4, -1);
+    surfaces = array_create(5, -1);
     stones = array_create(48, 0);
     // [second, spell, x, y]
     plan = [[0.3, 0, 0, 0], [2.5, 1, 0, 0], [6.2, 2, -4.4, -2.5], [6.9, 3, 4.4, -2.5], [7.6, 4, 0, 4.6], [11.6, 5, 0, 0], [14.0, 6, 0, 0], [17.4, 7, 0, 0]];
     length = 20;
+    near_ = 1;      // how far the camera is, 1 is the page as it is
+    low_ = 0;
+    switch (show)
+    {
+        case "lances": plan = [[0.0, 1, 0, 0], [4.6, 1, 0, 0]]; length = 99; near_ = 0.80; low_ = -1.2; break;
+        case "swords": plan = [[0.0, 3, 0, 1.5], [0.3, 2, -5.2, -1.5], [0.6, 4, 5.2, -1.5], [4.5, 2, 0, 1.5], [4.8, 4, -5.2, -1.5], [5.1, 3, 5.2, -1.5]]; length = 99; near_ = 0.82; low_ = -1.6; break;
+        case "strike": plan = [[0.0, 7, 0, 0], [2.0, 7, -6, 4], [3.4, 7, 6, 3], [4.8, 7, -1, 6], [6.2, 7, 0, 0]]; length = 99; near_ = 1.05; low_ = -2.0; break;
+        case "light": plan = [[0.0, 0, 0, 0], [3.0, 6, 0, 0]]; length = 99; near_ = 0.9; low_ = -1.0; break;
+    }
     upright = [1, 0, 0, 0,  0, 0, 1, 0,  0, -1, 0, 0,  0, 0, 0, 1]; // x, y, z of an effect are x, z, -y here
     for (var _i = 0, _l = efk_spells(); _i < array_length(_l); _i++)
         array_push(spells, effekseer_effect_load(_l[_i][1], _l[_i][3], method(self, function(_effect, _ok) { waiting--; if (!_ok) show_debug_message("EFK: " + effekseer_last_error()); })));
@@ -181,7 +189,8 @@ function EfkSeal() : EfkPage("The seal: every spell is one effect") constructor
         shader_set_uniform_f_array(shader_get_uniform(shd_efk_seal, "u_colour"), _lights[1]);
         shader_set_uniform_f_array(shader_get_uniform(shd_efk_seal, "u_stone"), stones);
         var _kind = shader_get_uniform(shd_efk_seal, "u_kind");
-        if (!_mirrored) texture_set_stage(shader_get_sampler_index(shd_efk_seal, "u_mirror"), surface_get_texture(surfaces[0]));
+        // never the surface that is drawn on now: browsers would draw nothing
+        texture_set_stage(shader_get_sampler_index(shd_efk_seal, "u_mirror"), surface_get_texture(surfaces[_mirrored ? 1 : 0]));
         shader_set_uniform_f(_kind, 2, time, _up, 0);
         matrix_set(matrix_world, matrix_build(_eye[0], _eye[1], 0, 0, 0, 0, 1, 1, 1));
         gpu_set_zwriteenable(false);
@@ -201,7 +210,7 @@ function EfkSeal() : EfkPage("The seal: every spell is one effect") constructor
     };
     static draw = function()
     {
-        var _w = film ? 1920 : EFK_W, _h = film ? 1080 : EFK_H, _t = get_timer(), _old = [matrix_get(matrix_view), matrix_get(matrix_projection), matrix_get(matrix_world)];
+        var _w = film ? 3840 : EFK_W, _h = film ? 2160 : EFK_H, _t = get_timer(), _old = [matrix_get(matrix_view), matrix_get(matrix_projection), matrix_get(matrix_world)];
         // the strongest three spells give light
         var _give = [], _place = array_create(12, 0), _colour = array_create(9, 0), _flash = 0;
         for (var _i = 0; _i < array_length(casts); _i++) { var _s = strength(casts[_i]); if (_s > 0.003) { array_push(_give, [_s, casts[_i]]); _flash = max(_flash, _s); } }
@@ -213,11 +222,12 @@ function EfkSeal() : EfkPage("The seal: every spell is one effect") constructor
             for (var _k = 0; _k < 3; _k++) _colour[_i * 3 + _k] = _spell[4][_k];
         }
         // Direct3D and OpenGL draw surfaces the other way round
-        var _up = os_type == os_windows && os_browser == browser_not_a_browser ? 1 : -1, _far = 14.2 - 1.2 * dsin(angle * 1.7 + 20), _turn = angle - 78, _shake = max(0, _flash - 1.9) * 0.10;
-        var _eye = [dcos(_turn) * _far, dsin(_turn) * _far, 4.4 + 1.6 * dsin(angle * 1.3) + _shake * dsin(time * 3700)], _to = [0, 0, 3.0 + _shake * dsin(time * 4300)];
+        var _up = os_type == os_windows && os_browser == browser_not_a_browser ? 1 : -1, _far = (14.2 - 1.2 * dsin(angle * 1.7 + 20)) * near_, _turn = angle - 78, _shake = max(0, _flash - 1.9) * 0.10;
+        var _eye = [dcos(_turn) * _far, dsin(_turn) * _far, 4.4 + low_ + 1.6 * dsin(angle * 1.3) + _shake * dsin(time * 3700)], _to = [0, 0, 3.0 + _shake * dsin(time * 4300)];
         var _lens = matrix_build_projection_perspective_fov(_up * 56, _up * _w / _h, 0.3, 700);
         // the world upside down, for the wet floor
         gpu_set_cullmode(cull_noculling);
+        canvas(1, _w, _h);
         surface_set_target(canvas(0, _w div 2, _h div 2));
         draw_clear_alpha(c_black, 1);
         matrix_set(matrix_projection, _lens);
@@ -233,7 +243,7 @@ function EfkSeal() : EfkPage("The seal: every spell is one effect") constructor
         surface_reset_target();
         matrix_set(matrix_world, _old[2]);
         // the glow
-        var _gw = _w div 4, _gh = _h div 4, _way = shader_get_uniform(shd_efk_glow, "u_way");
+        var _gw = EFK_W div 4 * (film ? 1.5 : 1), _gh = EFK_H div 4 * (film ? 1.5 : 1), _way = shader_get_uniform(shd_efk_glow, "u_way");
         gpu_set_blendenable(false);
         gpu_set_tex_filter(true);
         canvas(2, _gw, _gh); canvas(3, _gw, _gh);
@@ -259,9 +269,14 @@ function EfkSeal() : EfkPage("The seal: every spell is one effect") constructor
         gpu_set_tex_filter(false);
         draw_ms = (get_timer() - _t) / 1000;
         if (!film || waiting > 0) return;
-        if (frames mod (show == "quick" ? 50 : 2) == (show == "quick" ? 30 : 0)) surface_save(surfaces[1], $"show/{string_replace_all(string_format(frames div 2, 4, 0), " ", "0")}.png");
-        frames++;
-        if (frames >= length * 60) game_end();
+        surface_set_target(canvas(4, 1920, 1080));
+        gpu_set_blendenable(false);
+        gpu_set_tex_filter(true);
+        draw_surface_stretched(surfaces[1], 0, 0, 1920, 1080);
+        gpu_set_blendenable(true);
+        gpu_set_tex_filter(false);
+        surface_reset_target();
+        efk_film_save(surfaces[4]);
     };
     static gui = function()
     {
@@ -276,6 +291,8 @@ function EfkSeal() : EfkPage("The seal: every spell is one effect") constructor
         effekseer_set_2d();
         vertex_delete_buffer(rocks); vertex_delete_buffer(ground); vertex_delete_buffer(dome);
         vertex_format_delete(format);
-        for (var _i = 0; _i < 4; _i++) if (surface_exists(surfaces[_i])) surface_free(surfaces[_i]);
+        // browsers complain in every later frame when a freed surface is still set as a texture
+        texture_set_stage(shader_get_sampler_index(shd_efk_seal, "u_mirror"), surface_get_texture(application_surface));
+        for (var _i = 0; _i < 5; _i++) if (surface_exists(surfaces[_i])) surface_free(surfaces[_i]);
     };
 }

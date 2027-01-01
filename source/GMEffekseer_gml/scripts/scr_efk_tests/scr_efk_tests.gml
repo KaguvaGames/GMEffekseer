@@ -813,10 +813,10 @@ function EfkAutotest() constructor
     add("the demo", function(_n)
     {
         // a page every 120 frames; every button is pressed once
-        var _pages = ["menu", "seal", "2d", "3d", "sound", "many"], _k = (_n - 1) div 120, _in = (_n - 1) mod 120, _d = obj_efk_demo;
+        var _pages = ["menu", "seal", "2d", "3d", "sound", "many", "duel", "castle", "fountains", "wood"], _k = (_n - 1) div 120, _in = (_n - 1) mod 120, _d = obj_efk_demo;
         if (_n == 1) { if (surface_exists(surface)) surface_free(surface); effekseer_end(); _d.start(); _d.want = ""; demo = true; }
         if (_d.waiting > 0) { frames = 1; return false; }
-        if (_k < 6)
+        if (_k < array_length(_pages))
         {
             if (_in == 1) _d.want = _pages[_k];
             var _p = _d.page;
@@ -829,6 +829,7 @@ function EfkAutotest() constructor
                 if (_k == 2 && _in == 82) { _p.chosen = "Toon hit"; _p.play(500, 360); _p.chosen = "Laser"; _p.play(500, 200); }
                 if (_k == 3 && _in == 60) { _p.hit(); _p.hit(); }
                 if (_k == 4 && _in == 20) { _p.sound_on = false; _p.play(640, 360); }
+                if (_k == 9 && (_in == 40 || _in == 70 || _in == 95)) { _p.act("water", 800, 560); _p.act("bolt", 900, 380); }
                 if (_in == 100) { ok(effekseer_get_total_instance_count() > 0 || _pages[_k] == "sound", "particles on page " + _pages[_k]); _d.shot = _pages[_k]; shot_time = get_timer(); }
             }
             // browsers and phones: somebody outside takes the picture when the line "shot" comes

@@ -9,13 +9,24 @@ message = "Loading...";
 effects = {};       // name -> effect
 waiting = 0;
 
+// the mage of the duel
+mage_file = -1;
+mage_load = -1;
+mage_id = -1;
+if (os_browser == browser_not_a_browser) mage_file = buffer_load("mage.bin");
+else
+{
+    mage_load = buffer_create(1, buffer_grow, 1);
+    mage_id = buffer_load_async(mage_load, "mage.bin", 0, -1);
+}
+
 effect = function(_name) { return effects[$ _name] ?? 0; };
 start = function()
 {
     if (effekseer_init(20000, 20000) != EffekseerError.Ok) { message = effekseer_last_error(); return; }
     var _list = efk_demo_effects();
     waiting = array_length(_list);
-    var _done = function(_effect, _ok) { waiting--; if (!_ok) message = effekseer_last_error(); else if (waiting == 0) want = os_browser == browser_not_a_browser && environment_get_variable("GMEFFEKSEER_SHOW") != "" ? "seal" : "menu"; };
+    var _done = function(_effect, _ok) { waiting--; if (!_ok) message = effekseer_last_error(); else if (waiting == 0) want = os_browser == browser_not_a_browser && efk_film().name != "" ? efk_film_page() : "menu"; };
     for (var _i = 0; _i < array_length(_list); _i++)
     {
         var _e = effekseer_effect_load(_list[_i][1], _list[_i][2], _done);
@@ -31,6 +42,10 @@ open = function(_name)
     {
         case "menu": page = new EfkMenu(); break;
         case "seal": page = new EfkSeal(); break;
+        case "duel": page = new EfkDuel(); break;
+        case "castle": page = new EfkCastle(); break;
+        case "fountains": page = new EfkFountains(); break;
+        case "wood": page = new EfkWood(); break;
         case "2d": page = new Efk2D(); break;
         case "3d": page = new Efk3D(); break;
         case "sound": page = new EfkSound(); break;

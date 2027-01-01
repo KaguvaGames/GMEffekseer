@@ -71,11 +71,15 @@ function EfkPage(_title) constructor
 function EfkMenu() : EfkPage("GMEffekseer") constructor
 {
     buttons = [
-        new EfkButton(440, 128, 400, 90, "The seal", function() { obj_efk_demo.want = "seal"; }),
-        new EfkButton(440, 236, 400, 90, "2D effects", function() { obj_efk_demo.want = "2d"; }),
-        new EfkButton(440, 344, 400, 90, "3D effects", function() { obj_efk_demo.want = "3d"; }),
-        new EfkButton(440, 452, 400, 90, "Sound", function() { obj_efk_demo.want = "sound"; }),
-        new EfkButton(440, 560, 400, 90, "Many effects", function() { obj_efk_demo.want = "many"; })];
+        new EfkButton(410, 128, 220, 90, "The seal", function() { obj_efk_demo.want = "seal"; }),
+        new EfkButton(650, 128, 220, 90, "A duel", function() { obj_efk_demo.want = "duel"; }),
+        new EfkButton(410, 236, 220, 90, "Fireworks", function() { obj_efk_demo.want = "castle"; }),
+        new EfkButton(650, 236, 220, 90, "Fountains", function() { obj_efk_demo.want = "fountains"; }),
+        new EfkButton(410, 344, 220, 90, "A wood (2D)", function() { obj_efk_demo.want = "wood"; }),
+        new EfkButton(650, 344, 220, 90, "2D effects", function() { obj_efk_demo.want = "2d"; }),
+        new EfkButton(410, 452, 220, 90, "3D effects", function() { obj_efk_demo.want = "3d"; }),
+        new EfkButton(650, 452, 220, 90, "Sound", function() { obj_efk_demo.want = "sound"; }),
+        new EfkButton(410, 560, 460, 90, "Many effects", function() { obj_efk_demo.want = "many"; })];
     timer = 0;
     static step = function(_seconds)
     {

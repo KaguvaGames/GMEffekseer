@@ -39,8 +39,9 @@ The [guide](docs/GUIDE.md) has every function.
 
 Open `source/GMEffekseer_gml/GMEffekseer.yyp`. **The seal** is a stone circle at night where eight spells go off, one effect
 each. The light that they throw on the stones, their shadows, the wet floor and the glow are the demo's own two shaders, which
-you can copy; the extension draws the effects. The other pages show effects in 2D and 3D, sounds and many at once. Start it with
-`GMEFFEKSEER_SHOW=1` to save the first page as pictures, 30 for each second.
+you can copy; the extension draws the effects. Four more scenes: a duel of two mages, fireworks over a castle
+in colours set from code, a night wood in 2D, and fountains. The other pages show effects in 2D and 3D, sounds and many at once.
+Start it with `GMEFFEKSEER_SHOW=seal` (or another page's name) to save that page as pictures, 60 for each second, in `effekseer_show`.
 
 ![The other pages](docs/pictures/demo.png)
 
@@ -78,7 +79,7 @@ Put your effects in the Included Files with the files they use, in the same fold
 
 ## Status
 
-The self-test (2026-12-21) plays effects and reads the pixels back: where an effect lands in 2D and 3D is compared
+The self-test (Windows, Linux and HTML5 2027-01-01, the others older) plays effects and reads the pixels back: where an effect lands in 2D and 3D is compared
 with a square that GameMaker draws itself at the same point, with the same camera. It also tries wrong input, damaged
 files, ends, pauses, layers, sounds, 3000 effects at once and starting again.
 
@@ -86,16 +87,17 @@ files, ends, pauses, layers, sounds, 3000 effects at once and starting again.
 |---|---|---|
 | iPhone 13 | 381, 0 | a real phone, iOS, OpenGL ES 2 (on Metal) |
 | Pixel 9 | 381, 0 | a real phone, Android 17, OpenGL ES 3.2 (Mali) |
-| Windows | 403, 0 | Intel HD Graphics 630, Direct3D 11 |
-| Linux | 373, 0 | Ubuntu 24.04 in a virtual machine, Mesa's OpenGL 4.1 |
-| HTML5 | 387, 0 | Edge without a window (WebGL). Sounds are the web runtime's, so fewer checks |
-| macOS | 403, 0 | Apple M1, OpenGL 2.1 (on Metal) |
+| Windows | 411, 0 | Intel HD Graphics 630, Direct3D 11 |
+| Linux | 411, 0 | Ubuntu 24.04 in a virtual machine, Mesa's OpenGL 4.1 |
+| HTML5 | 395, 0 | Edge without a window (WebGL), Intel Iris Xe. Sounds are the web runtime's, so fewer checks |
+| macOS | 411, 0 | Apple M1, OpenGL 2.1 (on Metal) |
 | iOS simulator | 373, 0 | OpenGL ES 3 |
 | Android emulator | 373, 0 | Android 15, arm64, OpenGL ES 3.0 |
 
 On 2026-12-27 three things were mended, each with new checks: effects that carry a culling sphere were never drawn with
 OpenGL (ten of the editor's samples), the picture that GameMaker drew right after an effect was loaded could be the wrong one
-there, and distortion was missing. The rows with 373 and 381 checks ran before that.
+there, and distortion was missing. The rows with 373 and 381 checks ran before that. The Linux library
+in this project had been left out then; it has all three since 2027-01-01. The Android libraries are still the older ones.
 
 The 373s ran before the last 8 checks (the fire ring, and a busy scene timed frame by frame) were added.
 
@@ -106,6 +108,7 @@ The 373s ran before the last 8 checks (the fire ring, and a busy scene timed fra
 | iPhone 13 | 0.6 ms | 1.4 ms | 2.1 ms |
 | Pixel 9 | 1.1 ms | 2.0 ms | 3.2 ms |
 | Windows test PC (Intel HD 630) | 4.3 ms | 4.6 ms | 8.9 ms |
+| Edge on a laptop busy with other work (Intel Iris Xe) | 3.8 ms | 7.4 ms | 11.9 ms |
 
 ### Never tried
 
